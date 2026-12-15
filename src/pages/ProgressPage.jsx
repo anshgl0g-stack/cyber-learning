@@ -21,6 +21,9 @@ const ProgressPage = () => {
     }
   };
 
+  // Get phishing lab result
+  const phishingLab = labResults['phishing-investigation'];
+
   return (
     <>
       <Navbar />
@@ -31,7 +34,7 @@ const ProgressPage = () => {
           subtitle="تتبع رحلتك التعليمية، راجع الدروس المكتملة، ونتائج الاختبارات"
         />
 
-        <div className="grid md:grid-cols-3 gap-6 mb-10">
+        <div className="grid md:grid-cols-4 gap-6 mb-10">
           <Card hover className="text-center">
             <CardContent className="py-2">
               <div className="text-4xl md:text-5xl font-bold text-[var(--color-accent-primary)] mb-2">
@@ -69,6 +72,17 @@ const ProgressPage = () => {
                 )}
               </div>
             </CardContent>
+          </Card>
+          <Card hover className="text-center">
+            <CardContent className="py-2">
+              <div className="text-4xl md:text-5xl font-bold text-[var(--color-accent-primary)] mb-2">
+                {phishingLab ? phishingLab.bestScore || phishingLab.latestScore || 0 : 0}%
+              </div>
+              <div className="text-[var(--color-text-secondary)]">أفضل نتيجة مختبر</div>
+              <div className="text-sm text-[var(--color-text-muted)] mt-1">
+                {phishingLab ? `${phishingLab.attemptCount || 0} محاولة` : 'لم تجرب بعد'}
+              </div>
+            </CardContent          >
           </Card>
         </div>
 
@@ -151,27 +165,76 @@ const ProgressPage = () => {
           </Card>
         </div>
 
-        {/* Lab Results */}
-        {Object.keys(labResults).length > 0 && (
+        {/* Lab Results - Updated with real data */}
+        {phishingLab && (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>🔬 نتائج المختبر ({Object.keys(labResults).length})</CardTitle>
+              <CardTitle>🔬 مختبر التصيد الإلكتروني</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {Object.entries(labResults).map(([labId, result]) => (
-                  <div key={labId} className="p-3 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-[var(--color-text-primary)]">{labId}</span>
-                      <span className="px-2 py-1 rounded text-sm font-medium bg-[var(--color-accent-primary)]/20 text-[var(--color-accent-primary)]">
-                        مكتمل
-                      </span>
+              <div className="space-y-4">
+                <div className="grid md:grid-cols-4 gap-4">
+                  <div className="p-4 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] text-center">
+                    <div className="text-2xl font-bold text-[var(--color-accent-primary)]">{phishingLab.bestScore || phishingLab.latestScore || 0}%</div>
+                    <div className="text-sm text-[var(--color-text-secondary)]">أفضل نتيجة</div>
+                  </div>
+                  <div className="p-4 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] text-center">
+                    <div className="text-2xl font-bold text-[var(--color-accent-secondary)]">{phishingLab.latestScore || 0}%</div>
+                    <div className="text-sm text-[var(--color-text-secondary)]">آخر محاولة</div>
+                  </div>
+                  <div className="p-4 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] text-center">
+                    <div className="text-2xl font-bold text-[var(--color-text-primary)]">{phishingLab.attemptCount || 0}</div>
+                    <div className="text-sm text-[var(--color-text-secondary)]">عدد المحاولات</div>
+                  </div>
+                  <div className="p-4 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] text-center">
+                    <div className="text-2xl font-bold text-[var(--color-accent-success)]">
+                      {phishingLab.totalCorrect || (phishingLab.correctSuspicious || 0) + (phishingLab.rejectedTraps || 0)}
                     </div>
-                    <p className="text-sm text-[var(--color-text-muted)] mt-1">
-                      {new Date(result.completedAt).toLocaleDateString('ar-SA')}
+                    <div className="text-sm text-[var(--color-text-secondary)]">إجمالي التصنيفات الصحيحة</div>
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="p-3 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
+                    <p className="text-sm text-[var(--color-text-muted)]">مؤشرات مشبوهة مكتشفة</p>
+                    <p className="text-xl font-bold text-[var(--color-accent-success)]">{phishingLab.correctSuspicious || 0} / 8</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
+                    <p className="text-sm text-[var(--color-text-muted)]">فخاخ تم رفضها correctamente</p>
+                    <p className="text-xl font-bold text-[var(--color-accent-primary)]">{phishingLab.rejectedTraps || 0} / 4</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
+                    <p className="text-sm text-[var(--color-text-muted)]">مؤشرات مشبوهة فاتتك</p>
+                    <p className="text-xl font-bold text-[var(--color-accent-warning)]">{phishingLab.missedSuspicious || 0} / 8</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)]">
+                    <p className="text-sm text-[var(--color-text-muted)]">آخر محاولة</p>
+                    <p className="text-base font-medium text-[var(--color-text-primary)]">
+                      {phishingLab.completedAt ? new Date(phishingLab.completedAt).toLocaleDateString('ar-SA') : '—'}
                     </p>
                   </div>
-                ))}
+                </div>
+
+                <div className="mt-4 p-4 rounded-lg bg-[var(--color-accent-primary-light)] border border-[var(--color-accent-primary)]/30">
+                  <p className="text-sm text-[var(--color-accent-primary)]">
+                    <strong>ملاحظة:</strong> يمكنك إعادة محاولة المختبر من صفحة <a href="/lab" className="underline hover:text-[var(--color-accent-primary-hover)]">مختبر السايبر</a> لتحسين نتيجتك.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {!phishingLab && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>🔬 نتائج المختبر (0)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-12">
+                <div className="text-4xl mb-3">🔬</div>
+                <p className="text-[var(--color-text-secondary)] mb-4">لم تكمل مختبر التصيد الإلكتروني بعد</p>
+                <p className="text-[var(--color-text-muted)] text-sm">جرب مهاراتك من <a href="/lab" className="text-[var(--color-accent-primary)] hover:underline">صفحة المختبر</a></p>
               </div>
             </CardContent>
           </Card>
