@@ -4,11 +4,11 @@ import CurriculaPage from './pages/CurriculaPage';
 import CurriculumPage from './pages/CurriculumPage';
 import LearningPathPage from './pages/LearningPathPage';
 import LessonPage from './pages/LessonPage';
-import LabPage from './pages/LabPage';
 import ProgressPage from './pages/ProgressPage';
 import SkillTreePage from './pages/SkillTreePage';
 import CaseFilesPage from './pages/CaseFilesPage';
 import CaseDetailPage from './pages/CaseDetailPage';
+import LabCatalogPage from './pages/LabCatalogPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
@@ -23,7 +23,8 @@ function App() {
         <Route path="/case-files" element={<CaseFilesPage />} />
         <Route path="/case-files/:id" element={<CaseDetailPage />} />
         <Route path="/lesson/:slug" element={<LessonPage />} />
-        <Route path="/lab" element={<LabPage />} />
+        <Route path="/lab" element={<LabCatalogPage />} />
+        <Route path="/lab/:caseId" element={<CaseDetailPage />} />
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

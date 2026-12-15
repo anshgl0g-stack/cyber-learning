@@ -20,7 +20,7 @@ export const learningPath = {
           order: 1,
           description: 'فهم المفاهيم الأساسية للأمن السيبراني، التهديدات الشائعة، وأهمية الحماية الرقمية.',
           lessons: ['intro-cybersecurity', 'lesson-cia-triad', 'lesson-digital-assets-risks', 'lesson-common-threats', 'lesson-security-mindset'],
-          labs: [],
+          labs: ['lab-digital-assets'],
           assessments: []
         },
         {
@@ -30,7 +30,7 @@ export const learningPath = {
           order: 2,
           description: 'التعرف على البرمجيات الخبيثة، الهندسة الاجتماعية، التصيد الإلكتروني، وكيفية تقييم المخاطر الأساسية.',
           lessons: ['lesson-malware-types', 'lesson-social-engineering', 'phishing-detection', 'lesson-suspicious-websites', 'lesson-risk-assessment'],
-          labs: [],
+          labs: ['lab-phishing-investigation', 'lab-malware-classification'],
           assessments: []
         }
       ]
