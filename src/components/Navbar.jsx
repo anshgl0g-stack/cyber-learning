@@ -4,9 +4,18 @@ import Button from './Button';
 
 const navLinks = [
   { path: '/', label: 'الرئيسية' },
-  { path: '/learning-path', label: 'مسار التعلم' },
-  { path: '/lab', label: 'مختبر السايبر' },
+  { path: '/curricula', label: 'المناهج' },
+  { path: '/learning-path', label: 'التعلم' },
+  { path: '/lab', label: 'المختبرات' },
+  { path: '/skill-tree', label: 'المهارات' },
+  { path: '/case-files', label: 'القضايا' },
+  { path: '/portfolio', label: 'المحفظة' },
   { path: '/progress', label: 'تقدمي' },
+];
+
+const secondaryLinks = [
+  { path: '/soc', label: 'محاكي SOC' },
+  { path: '/terminal', label: 'المحطة الطرفية' },
 ];
 
 const Navbar = () => {
@@ -21,6 +30,8 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => setIsMobileMenuOpen(false), [location]);
+
+  const isActive = (path) => location.pathname === path;
 
   return (
     <header
@@ -40,28 +51,25 @@ const Navbar = () => {
         </Link>
 
         <div className="navbar-links">
-          {navLinks.map((link) => {
-            const isActive = location.pathname === link.path;
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`navbar-link ${isActive ? 'navbar-link--active' : ''}`}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+          {navLinks.map((link) => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`navbar-link ${isActive(link.path) ? 'navbar-link--active' : ''}`}
+              aria-current={isActive(link.path) ? 'page' : undefined}
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
 
         <div className="navbar-cta">
-          <Link to="/learning-path">
+          <Link to="/curricula">
             <Button variant="ghost" size="sm">
-              استكشاف الدروس
+              استكشاف المناهج
             </Button>
           </Link>
-          <Link to="/learning-path">
+          <Link to="/curricula">
             <Button variant="primary" size="sm">
               ابدأ التعلم
             </Button>
@@ -91,26 +99,45 @@ const Navbar = () => {
         <div className="navbar-mobile" id="mobile-menu" role="navigation" aria-label="قائمة التنقل للهاتف">
           <div className="container px-4">
             <div className="navbar-mobile-inner">
-              {navLinks.map((link) => {
-                const isActive = location.pathname === link.path;
-                return (
+              <div className="mb-4">
+                <h4 className="text-[var(--clr-text-muted)] text-[var(--fs-xs)] font-medium uppercase tracking-wider mb-3">
+                  navigation
+                </h4>
+                {navLinks.map((link) => (
                   <Link
                     key={link.path}
                     to={link.path}
-                    className={`navbar-mobile-link ${isActive ? 'navbar-mobile-link--active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`navbar-mobile-link ${isActive(link.path) ? 'navbar-mobile-link--active' : ''}`}
+                    aria-current={isActive(link.path) ? 'page' : undefined}
                   >
                     {link.label}
                   </Link>
-                );
-              })}
+                ))}
+              </div>
+              <div className="mb-4">
+                <h4 className="text-[var(--clr-text-muted)] text-[var(--fs-xs)] font-medium uppercase tracking-wider mb-3">
+                  أدوات إضافية
+                </h4>
+                {secondaryLinks.map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`navbar-mobile-link ${isActive(link.path) ? 'navbar-mobile-link--active' : ''}`}
+                    aria-current={isActive(link.path) ? 'page' : undefined}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
               <div className="navbar-mobile-cta">
-                <Link to="/learning-path">
+                <Link to="/curricula">
                   <Button variant="outline" fullWidth>
-                    استكشاف الدروس
+                    استكشاف المناهج
                   </Button>
                 </Link>
-                <Link to="/learning-path">
+                <Link to="/curricula">
                   <Button variant="primary" fullWidth>
                     ابدأ التعلم
                   </Button>

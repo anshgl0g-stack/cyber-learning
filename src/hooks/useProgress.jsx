@@ -3,36 +3,64 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 const ProgressContext = createContext(null);
 
 const STORAGE_KEY = 'cyber-learning-progress';
+const STORAGE_VERSION = 2;
 
 const initialProgress = {
+  version: STORAGE_VERSION,
   completedLessons: [],
   lessonProgress: {},
   quizScores: {},
   labResults: {},
+  curriculumProgress: {},
+  moduleProgress: {},
+  caseProgress: {},
+  socProgress: {},
+  terminalProgress: {},
+  skillProgress: {},
   startedAt: null,
   lastActiveAt: null,
+};
+
+const migrateProgress = (stored) => {
+  if (!stored || typeof stored !== 'object') return initialProgress;
+  if (stored.version === STORAGE_VERSION) return stored;
+
+  // Migration from v1 (or missing version) to v2: preserve all existing fields,
+  // add new empty progress maps without resetting anything.
+  return {
+    ...initialProgress,
+    ...stored,
+    version: STORAGE_VERSION,
+    completedLessons: Array.isArray(stored.completedLessons) ? stored.completedLessons : [],
+    lessonProgress: stored.lessonProgress && typeof stored.lessonProgress === 'object' ? stored.lessonProgress : {},
+    quizScores: stored.quizScores && typeof stored.quizScores === 'object' ? stored.quizScores : {},
+    labResults: stored.labResults && typeof stored.labResults === 'object' ? stored.labResults : {},
+    startedAt: stored.startedAt || null,
+    lastActiveAt: stored.lastActiveAt || null,
+  };
 };
 
 export const ProgressProvider = ({ children }) => {
   const [progress, setProgress] = useState(initialProgress);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        setProgress({ ...initialProgress, ...parsed });
+        setProgress(migrateProgress(parsed));
+      } else {
+        setProgress(initialProgress);
       }
     } catch (error) {
       console.warn('Failed to load progress from localStorage:', error);
+      setProgress(initialProgress);
     } finally {
       setIsLoaded(true);
     }
   }, []);
 
-  // Save to localStorage whenever progress changes
   useEffect(() => {
     if (isLoaded) {
       try {
@@ -96,6 +124,72 @@ export const ProgressProvider = ({ children }) => {
     }));
   }, []);
 
+  const setCurriculumProgress = useCallback((curriculumId, progressData) => {
+    setProgress((prev) => ({
+      ...prev,
+      curriculumProgress: {
+        ...prev.curriculumProgress,
+        [curriculumId]: { ...prev.curriculumProgress[curriculumId], ...progressData },
+      },
+      lastActiveAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const setModuleProgress = useCallback((moduleId, progressData) => {
+    setProgress((prev) => ({
+      ...prev,
+      moduleProgress: {
+        ...prev.moduleProgress,
+        [moduleId]: { ...prev.moduleProgress[moduleId], ...progressData },
+      },
+      lastActiveAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const setCaseProgress = useCallback((caseId, progressData) => {
+    setProgress((prev) => ({
+      ...prev,
+      caseProgress: {
+        ...prev.caseProgress,
+        [caseId]: { ...prev.caseProgress[caseId], ...progressData },
+      },
+      lastActiveAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const setSOCProgress = useCallback((scenarioId, progressData) => {
+    setProgress((prev) => ({
+      ...prev,
+      socProgress: {
+        ...prev.socProgress,
+        [scenarioId]: { ...prev.socProgress[scenarioId], ...progressData },
+      },
+      lastActiveAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const setTerminalProgress = useCallback((exerciseId, progressData) => {
+    setProgress((prev) => ({
+      ...prev,
+      terminalProgress: {
+        ...prev.terminalProgress,
+        [exerciseId]: { ...prev.terminalProgress[exerciseId], ...progressData },
+      },
+      lastActiveAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const setSkillProgress = useCallback((skillId, progressData) => {
+    setProgress((prev) => ({
+      ...prev,
+      skillProgress: {
+        ...prev.skillProgress,
+        [skillId]: { ...prev.skillProgress[skillId], ...progressData },
+      },
+      lastActiveAt: new Date().toISOString(),
+    }));
+  }, []);
+
   const isLessonComplete = useCallback((lessonId) => {
     return progress.completedLessons.includes(lessonId);
   }, [progress.completedLessons]);
@@ -111,6 +205,30 @@ export const ProgressProvider = ({ children }) => {
   const getLabResult = useCallback((labId) => {
     return progress.labResults[labId] || null;
   }, [progress.labResults]);
+
+  const getCurriculumProgress = useCallback((curriculumId) => {
+    return progress.curriculumProgress[curriculumId] || null;
+  }, [progress.curriculumProgress]);
+
+  const getModuleProgress = useCallback((moduleId) => {
+    return progress.moduleProgress[moduleId] || null;
+  }, [progress.moduleProgress]);
+
+  const getCaseProgress = useCallback((caseId) => {
+    return progress.caseProgress[caseId] || null;
+  }, [progress.caseProgress]);
+
+  const getSOCProgress = useCallback((scenarioId) => {
+    return progress.socProgress[scenarioId] || null;
+  }, [progress.socProgress]);
+
+  const getTerminalProgress = useCallback((exerciseId) => {
+    return progress.terminalProgress[exerciseId] || null;
+  }, [progress.terminalProgress]);
+
+  const getSkillProgress = useCallback((skillId) => {
+    return progress.skillProgress[skillId] || null;
+  }, [progress.skillProgress]);
 
   const getOverallProgress = useCallback((totalLessons) => {
     if (totalLessons === 0) return 0;
@@ -133,15 +251,28 @@ export const ProgressProvider = ({ children }) => {
   const value = {
     progress,
     isLoaded,
+    version: STORAGE_VERSION,
     markLessonComplete,
     markLessonIncomplete,
     updateLessonProgress,
     setQuizScore,
     setLabResult,
+    setCurriculumProgress,
+    setModuleProgress,
+    setCaseProgress,
+    setSOCProgress,
+    setTerminalProgress,
+    setSkillProgress,
     isLessonComplete,
     getLessonProgress,
     getQuizScore,
     getLabResult,
+    getCurriculumProgress,
+    getModuleProgress,
+    getCaseProgress,
+    getSOCProgress,
+    getTerminalProgress,
+    getSkillProgress,
     getOverallProgress,
     getCompletedCount,
     resetProgress,

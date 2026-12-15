@@ -3000,3 +3000,156 @@ pre code {
 @media (min-width: 1025px) {
   .mobile-only { display: none !important; }
 }
+
+/* === Touch-friendly minimum target size (44px) === */
+.btn, .navbar-link, .navbar-mobile-link, .lesson-nav-link, .indicator-checkbox {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* === Mobile bottom navigation === */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-fixed);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 70px;
+  background: rgba(8, 13, 24, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--clr-border);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.mobile-bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  width: 60px;
+  color: var(--clr-text-muted);
+  text-decoration: none;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  transition: all var(--tr-normal);
+}
+
+.mobile-bottom-nav-item:hover {
+  color: var(--clr-text);
+}
+
+.mobile-bottom-nav-item--active {
+  color: var(--clr-accent);
+}
+
+.mobile-bottom-nav-item-icon {
+  font-size: 1.25rem;
+}
+
+/* === Tablet breakpoints (768px - 1024px) === */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .hero h1 { font-size: var(--fs-5xl); }
+  .lesson-layout { grid-template-columns: 1fr; gap: var(--sp-6); }
+  .experience-grid { grid-template-columns: repeat(2, 1fr); }
+  .path-metrics { grid-template-columns: repeat(2, 1fr); }
+  .progress-metrics { grid-template-columns: repeat(2, 1fr); }
+  .results-grid { grid-template-columns: repeat(2, 1fr); }
+  .terminology-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* === Mobile breakpoints (max 767px) === */
+@media (max-width: 767px) {
+  .hero h1 { font-size: var(--fs-4xl); }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
+  .hero-stat { padding: var(--sp-3); }
+  .hero-stat-value { font-size: var(--fs-3xl); }
+  .experience-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .path-metrics { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .progress-metrics { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .results-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .terminology-grid { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .lesson-layout { grid-template-columns: 1fr; gap: var(--sp-6); }
+  .path-lesson { flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
+  .path-lesson-actions { flex-direction: row; width: 100%; }
+  .path-lesson-actions .btn { flex: 1; }
+  .lab-header-inner { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+  .lab-header-right { width: 100%; }
+  .email-card { max-width: 100%; }
+  .indicators-summary { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+  .btn-submit { width: 100%; }
+  .results-actions { flex-direction: column; }
+  .results-actions .btn { width: 100%; }
+  .mobile-bottom-nav { display: flex; }
+  .desktop-only { display: none !important; }
+}
+
+/* === Desktop (1025px+) === */
+@media (min-width: 1025px) {
+  .mobile-bottom-nav { display: none !important; }
+  .mobile-only { display: none !important; }
+  .hero-stats { grid-template-columns: repeat(4, 1fr); }
+  .lesson-layout { grid-template-columns: 8fr 4fr; gap: var(--sp-12); }
+  .experience-grid { grid-template-columns: repeat(4, 1fr); }
+  .path-metrics { grid-template-columns: repeat(3, 1fr); }
+  .progress-metrics { grid-template-columns: repeat(4, 1fr); }
+  .results-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* === Large desktop (1440px+) === */
+@media (min-width: 1441px) {
+  .hero h1 { font-size: var(--fs-6xl); }
+  .container { max-width: 1320px; }
+}
+
+/* === Fluid typography === */
+@media (min-width: 768px) {
+  :root {
+    --fs-5xl: clamp(2.25rem, 4vw + 1rem, 3rem);
+    --fs-4xl: clamp(1.875rem, 3vw + 1rem, 2.5rem);
+  }
+}
+
+/* === Skill Tree specific === */
+.skill-tree-node {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* === Case Files specific === */
+.case-card {
+  min-height: 220px;
+  touch-action: manipulation;
+}
+
+/* === SOC Simulator === */
+.soc-alert-card {
+  min-height: 140px;
+  touch-action: manipulation;
+}
+
+/* === Terminal === */
+.terminal-input {
+  min-height: 44px;
+}
+
+/* === Print styles for portfolio export === */
+@media print {
+  .navbar, .footer, .mobile-bottom-nav, .print-hide {
+    display: none !important;
+  }
+  .portfolio-print {
+    display: block !important;
+  }
+  body {
+    background: var(--clr-bg) !important;
+    color: var(--clr-text) !important;
+  }
+  .card, .progress-section {
+    break-inside: avoid;
+  }
+}
