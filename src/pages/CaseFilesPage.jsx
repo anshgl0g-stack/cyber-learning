@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useProgress } from '../hooks/useProgress.jsx';
-import { caseCatalog, getAvailableCases, getPlannedCases } from '../data/cases/caseCatalog';
+import { caseCatalog, getAvailableCases } from '../data/cases/caseCatalog';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PageContainer from '../components/PageContainer';
@@ -13,7 +13,6 @@ const CaseFilesPage = () => {
   const navigate = useNavigate();
 
   const available = getAvailableCases();
-  const planned = getPlannedCases();
 
   return (
     <>
@@ -101,26 +100,6 @@ const CaseFilesPage = () => {
             );
           })}
         </div>
-
-        {planned.length > 0 && (
-          <div className="mt-8">
-            <h3 className="text-lg font-semibold text-[var(--clr-text)] mb-4">القضايا القادمة</h3>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {planned.map((caseItem) => (
-                <Card key={caseItem.id} className="opacity-70 pointer-events-none">
-                  <div className="p-5 text-center">
-                    <span className="text-2xl">{caseItem.icon}</span>
-                    <h4 className="text-base font-semibold text-[var(--clr-text-muted)] mt-3">{caseItem.title}</h4>
-                    <p className="text-[var(--fs-xs)] text-[var(--clr-text-muted)] mt-2">{caseItem.category}</p>
-                    <span className="inline-flex items-center gap-1 mt-3 px-2 py-1 rounded text-[var(--fs-xs)] font-medium border border-[var(--clr-border)] text-[var(--clr-text-muted)]">
-                      قادمة قريباً
-                    </span>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
       </PageContainer>
       <Footer />
     </>

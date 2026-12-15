@@ -12,7 +12,12 @@ import Button from '../components/Button';
 const CurriculumPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { getCurriculumProgress, getCompletedCount, isLessonComplete, getLabResult } = useProgress();
+  const {
+    getCurriculumProgress,
+    getCompletedCount,
+    isLessonComplete,
+    getLabResult
+  } = useProgress();
   const curriculum = getCurriculumById(id);
 
   if (!curriculum) {
@@ -21,24 +26,85 @@ const CurriculumPage = () => {
   }
 
   const progress = getCurriculumProgress(curriculum.id);
-  const completedLessons = progress?.completedLessons || 0;
+  const completedLessons = progress?.completedLessons || [];
   const totalLessons = curriculum.totalLessons;
-  const pct = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const pct = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
 
-  const flattenLessons = () => {
-    const lessons = [];
-    curriculum.levels.forEach((level) => {
-      level.modules.forEach((module) => {
-        module.lessons.forEach((lessonId) => {
-          const lesson = learningPath.lessons.find((l) => l.id === lessonId);
-          if (lesson) lessons.push({ ...lesson, levelId: level.id, moduleId: module.id });
-        });
+  // Build ordered lesson list across all levels/modules
+  const orderedLessons = [];
+  curriculum.levels.forEach((level) => {
+    level.modules.forEach((module) => {
+      module.lessons.forEach((lessonId) => {
+        const lesson = learningPath.lessons.find((l) => l.id === lessonId);
+        if (lesson) {
+          orderedLessons.push({ ...lesson, levelId: level.id, moduleId: module.id });
+        }
       });
     });
-    return lessons;
+  });
+
+  // Lesson lookup by id and by order
+  const lessonById = {};
+  orderedLessons.forEach((l) => { lessonById[l.id] = l; });
+  const lessonByOrder = {};
+  orderedLessons.forEach((l) => { lessonByOrder[l.order] = l; });
+
+  // Compute completion / availability per lesson (sequential unlocking)
+  const lessonState = {};
+  orderedLessons.forEach((lesson) => {
+    const isComplete = completedLessons.includes(lesson.id);
+    const prevLesson = lessonByOrder[lesson.order - 1];
+    const prereqMet = !prevLesson || completedLessons.includes(prevLesson.id);
+    const isAvailable = isComplete || prereqMet;
+    lessonState[lesson.id] = { isComplete, isAvailable, isLocked: !isAvailable };
+  });
+
+  // Current level = first level not fully completed (or last if all completed)
+  let currentLevelIndex = curriculum.levels.length - 1;
+  curriculum.levels.forEach((level, idx) => {
+    const levelLessons = level.modules.flatMap((m) => m.lessons);
+    const allComplete = levelLessons.every((lid) => completedLessons.includes(lid));
+    if (!allComplete && currentLevelIndex === curriculum.levels.length - 1) {
+      currentLevelIndex = idx;
+    }
+  });
+
+  // Current module within current level = first module not fully completed
+  const currentLevel = curriculum.levels[currentLevelIndex];
+  let currentModuleIndex = 0;
+  currentLevel.modules.forEach((module, idx) => {
+    const modLessons = module.lessons;
+    const allComplete = modLessons.every((lid) => completedLessons.includes(lid));
+    if (!allComplete && currentModuleIndex === 0) {
+      currentModuleIndex = idx;
+    }
+  });
+
+  // Next recommended lesson = first available not-completed lesson
+  const nextRecommended = orderedLessons.find((l) => lessonState[l.id].isAvailable && !lessonState[l.id].isComplete);
+
+  const isLevelComplete = (level) => {
+    const lessons = level.modules.flatMap((m) => m.lessons);
+    return lessons.every((lid) => completedLessons.includes(lid));
   };
 
-  const allLessons = flattenLessons();
+  const isModuleComplete = (module) => {
+    return module.lessons.every((lid) => completedLessons.includes(lid));
+  };
+
+  const levelUnlocked = (levelIndex) => {
+    if (levelIndex === 0) return true;
+    const prevLevel = curriculum.levels[levelIndex - 1];
+    return isLevelComplete(prevLevel);
+  };
+
+  const moduleUnlocked = (levelIndex, moduleIndex) => {
+    const level = curriculum.levels[levelIndex];
+    if (!levelUnlocked(levelIndex)) return false;
+    if (moduleIndex === 0) return true;
+    const prevModule = level.modules[moduleIndex - 1];
+    return isModuleComplete(prevModule);
+  };
 
   return (
     <>
@@ -60,8 +126,12 @@ const CurriculumPage = () => {
             />
           </div>
           <div className="flex-shrink-0">
-            <Button variant="primary" size="sm" onClick={() => navigate(`/lesson/${allLessons[0]?.slug}`)}>
-              {pct > 0 ? 'متابعة التعلم' : 'ابدأ التعلم'}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => nextRecommended && navigate(`/lesson/${nextRecommended.slug}`)}
+            >
+              {completedLessons.length > 0 ? 'متابعة التعلم' : 'ابدأ التعلم'}
             </Button>
           </div>
         </div>
@@ -84,128 +154,257 @@ const CurriculumPage = () => {
             />
           </div>
           <p className="mt-2 text-[var(--clr-text-muted)] text-sm">
-            {completedLessons} من {totalLessons} درس مكتمل • {curriculum.estimatedHours ? curriculum.estimatedHours + ' ساعة estimate' : ''}
+            {completedLessons.length} من {totalLessons} درس مكتمل • {curriculum.estimatedHours ? curriculum.estimatedHours + ' ساعة estimate' : ''}
           </p>
         </div>
 
-        {/* Levels and Modules */}
-        <div className="space-y-8">
-          {curriculum.levels.map((level) => (
-            <div key={level.id} className="space-y-4">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-[var(--clr-accent-glow)] flex items-center justify-center text-[var(--clr-accent)] font-bold">
-                  {level.order}
-                </div>
-                <h3 className="text-xl font-semibold text-[var(--clr-text)]">{level.title}</h3>
-                <p className="text-[var(--clr-text-muted)] text-sm">{level.description}</p>
-              </div>
-
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {level.modules.map((module) => {
-                  const moduleLessons = module.lessons.map((lid) => allLessons.find((l) => l.id === lid)).filter(Boolean);
-                  const moduleLabs = module.labs;
-                  const moduleCompleted = moduleLessons.filter((l) => isLessonComplete(l.id)).length;
-                  const moduleTotal = moduleLessons.length + moduleLabs.length;
-                  const modulePct = moduleTotal > 0 ? Math.round((moduleCompleted / moduleTotal) * 100) : 0;
-
-                  return (
-                    <Card key={module.id} hover className="group">
-                      <div className="p-5">
-                        <div className="flex items-start justify-between mb-3">
-                          <div>
-                            <span className="flex items-center gap-1 text-[var(--clr-text-muted)] text-[var(--fs-xs)]">
-                              {module.order}
-                            </span>
-                            <h4 className="text-base font-semibold text-[var(--clr-text)] mb-1 group-hover:text-[var(--clr-accent)] transition-colors cursor-pointer">
-                              {module.title}
-                            </h4>
-                            <p className="text-[var(--clr-text-sec)] text-xs line-clamp-2">{module.description}</p>
-                          </div>
-                          <span className={`text-[var(--fs-xs)] font-medium px-2 py-1 rounded ${
-                            modulePct === 100 && moduleTotal > 0
-                              ? 'bg-[var(--clr-success)]/20 text-[var(--clr-success)] border border-[var(--clr-success)]/30'
-                              : modulePct > 0
-                              ? 'bg-[var(--clr-accent)]/20 text-[var(--clr-accent)] border border-[var(--clr-accent)]/30'
-                              : 'bg-[var(--clr-surface-elev)] text-[var(--clr-text-muted)] border border-[var(--clr-border)]'
-                          }`}>
-                            {modulePct}%
-                          </span>
-                        </div>
-
-                        <div className="mb-3">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-[var(--fs-xs)] text-[var(--clr-text-muted)]">محتوى الوحدة</span>
-                            <span className="text-[var(--fs-xs)] font-medium text-[var(--clr-text)]">{moduleCompleted}/{moduleTotal}</span>
-                          </div>
-                          <div className="h-1 bg-[var(--clr-surface-elev)] rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-[var(--clr-accent)] rounded-full transition-all duration-500"
-                              style={{ width: `${modulePct}%` }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          {moduleLessons.map((lesson) => {
-                            const isComplete = isLessonComplete(lesson.id);
-                            return (
-                              <Link
-                                key={lesson.id}
-                                to={`/lesson/${lesson.slug}`}
-                                className="flex items-center gap-3 p-2.5 rounded-lg text-sm transition-colors ${
-                                  isComplete
-                                    ? 'bg-[var(--clr-success)]/10 text-[var(--clr-text-sec)]'
-                                    : 'text-[var(--clr-text-sec)] hover:bg-[var(--clr-surface-elev)] hover:text-[var(--clr-text)]'
-                                }"
-                              >
-                                <span className={`w-5 h-5 rounded flex items-center justify-center text-[var(--fs-xs)] font-medium shrink-0 ${
-                                  isComplete ? 'bg-[var(--clr-success)] text-[var(--clr-bg)]' : 'bg-[var(--clr-surface)] text-[var(--clr-text-muted)]'
-                                }`}>
-                                  {isComplete ? (
-                                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                    </svg>
-                                  ) : (
-                                    lesson.order
-                                  )}
-                                </span>
-                                <span className="truncate pr-2">{lesson.title}</span>
-                                {isComplete && (
-                                  <svg className="w-3.5 h-3.5 text-[var(--clr-success)]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                  </svg>
-                                )}
-                              </Link>
-                            );
-                          })}
-                          {moduleLabs.map((labId) => {
-                            const labResult = getLabResult(labId);
-                            const isComplete = !!labResult;
-                            return (
-                              <div
-                                key={labId}
-                                className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--clr-accent)]/10 text-[var(--clr-accent)] text-sm"
-                              >
-                                <span className="w-5 h-5 rounded flex items-center justify-center text-[var(--fs-xs)] font-medium bg-[var(--clr-accent)] text-[var(--clr-bg)] shrink-0">
-                                  🔬
-                                </span>
-                                <span className="truncate pr-2">مختبر التحقيق في التصيد الإلكتروني</span>
-                                <span className="text-[var(--fs-xs)] font-medium">{labResult ? labResult.score + '%' : '—'}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
+        {/* Current level focus */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--clr-accent-glow)] flex items-center justify-center text-[var(--clr-accent)] font-bold">
+              {currentLevel.order}
             </div>
-          ))}
+            <div>
+              <h3 className="text-xl font-semibold text-[var(--clr-text)]">
+                {currentLevel.title}
+              </h3>
+              <p className="text-[var(--clr-text-muted)] text-sm">{currentLevel.description}</p>
+            </div>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+            {currentLevel.modules.map((module, mi) => {
+              const unlocked = moduleUnlocked(currentLevelIndex, mi);
+              const complete = isModuleComplete(module);
+              const modLessons = module.lessons;
+              const modCompleted = modLessons.filter((lid) => completedLessons.includes(lid)).length;
+              return (
+                <Card
+                  key={module.id}
+                  hover={false}
+                  className={`min-w-[260px] flex-shrink-0 p-4 ${!unlocked ? 'opacity-60 pointer-events-none' : ''}`}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <span className="text-[var(--fs-xs)] font-medium text-[var(--clr-text-muted)]">
+                      الوحدة {module.order}
+                    </span>
+                    {complete && (
+                      <span className="w-4 h-4 rounded-full bg-[var(--clr-success)] text-[var(--clr-bg)] flex items-center justify-center text-[var(--fs-xs)]">
+                        ✓
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="font-semibold text-[var(--clr-text)] mb-1 truncate">{module.title}</h4>
+                  <p className="text-[var(--fs-xs)] text-[var(--clr-text-sec)] mb-2 line-clamp-2">{module.description}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[var(--fs-xs)] font-medium">{modCompleted}/{modLessons}</span>
+                    <div className="w-16 h-1 bg-[var(--clr-surface-elev)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--clr-accent)] rounded-full transition-all duration-500"
+                        style={{ width: `${modLessons.length > 0 ? Math.round((modCompleted / modLessons.length) * 100) : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Levels and Modules (progressive disclosure) */}
+        <div className="space-y-6">
+          {curriculum.levels.map((level, levelIdx) => {
+            const isCurrent = levelIdx === currentLevelIndex;
+            const unlocked = levelUnlocked(levelIdx);
+            const complete = isLevelComplete(level);
+
+            return (
+              <Card key={level.id} hover className={`${!unlocked ? 'opacity-70' : ''}`}>
+                <div className="p-5">
+                  {/* Level header - expandable */}
+                  <div
+                    className="flex items-center justify-between cursor-pointer select-none"
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isCurrent}
+                    aria-label={`المستوى ${level.order}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold shrink-0 ${
+                        complete
+                          ? 'bg-[var(--clr-success)] text-[var(--clr-bg)]'
+                          : isCurrent
+                          ? 'bg-[var(--clr-accent)] text-[var(--clr-bg)]'
+                          : unlocked
+                          ? 'bg-[var(--clr-surface-elev)] text-[var(--clr-text-sec)]'
+                          : 'bg-[var(--clr-surface)] text-[var(--clr-text-muted)]'
+                      }`}>
+                        {complete ? '✓' : level.order}
+                      </div>
+                      <div>
+                        <h4 className={`font-semibold text-lg ${complete ? 'text-[var(--clr-success)]' : isCurrent ? 'text-[var(--clr-accent)]' : unlocked ? 'text-[var(--clr-text)]' : 'text-[var(--clr-text-muted)]'}`}>
+                          {level.title}
+                        </h4>
+                        <p className="text-[var(--fs-xs)] text-[var(--clr-text-muted)]">{level.description}</p>
+                      </div>
+                    </div>
+                    <svg className={`w-5 h-5 shrink-0 transition-transform ${
+                      isCurrent ? '' : 'rotate-90'
+                    } text-[var(--clr-text-muted)]`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+
+                  {isCurrent && (
+                    <div className="mt-5 space-y-4" role="region" aria-label="أ unité المستوى الحالي">
+                      {level.modules.map((module, moduleIdx) => {
+                        const modUnlocked = moduleUnlocked(levelIdx, moduleIdx);
+                        const modComplete = isModuleComplete(module);
+                        const modLessons = module.lessons;
+                        const modCompletedCount = modLessons.filter((lid) => completedLessons.includes(lid)).length;
+
+                        return (
+                          <Card key={module.id} hover className={`group ${modComplete ? 'border-[var(--clr-success)]/30' : ''}`}>
+                            <div
+                              className="cursor-pointer select-none p-3 rounded-lg transition-colors ${
+                                modUnlocked ? 'hover:bg-[var(--clr-surface-elev)]' : 'bg-[var(--clr-surface)]'
+                              }"
+                              role="button"
+                              tabIndex={0}
+                              aria-expanded={moduleIdx === currentModuleIndex}
+                              aria-label={`الوحدة ${module.order}`}
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[var(--fs-xs)] font-medium text-[var(--clr-text-muted)]">
+                                    الوحدة {module.order}
+                                  </span>
+                                  {modComplete && (
+                                    <span className="w-4 h-4 rounded-full bg-[var(--clr-success)] text-[var(--clr-bg)] flex items-center justify-center text-[var(--fs-xs)]">
+                                      ✓
+                                    </span>
+                                  )}
+                                  {!modUnlocked && (
+                                    <span className="w-4 h-4 rounded-full bg-[var(--clr-border)] text-[var(--clr-text-muted)] flex items-center justify-center text-[var(--fs-xs)]">
+                                      🔒
+                                    </span>
+                                  )}
+                                </div>
+                                <span className={`text-[var(--fs-xs)] font-medium ${
+                                  modComplete ? 'text-[var(--clr-success)]' : modUnlocked ? 'text-[var(--clr-accent)]' : 'text-[var(--clr-text-muted)]'
+                                }`}>
+                                  {modCompletedCount}/{modLessons.length}
+                                </span>
+                              </div>
+                              <h5 className={`font-semibold ${modUnlocked ? 'text-[var(--clr-text)]' : 'text-[var(--clr-text-muted)]'} truncate pr-4`}>
+                                {module.title}
+                              </h5>
+                              <p className="text-[var(--fs-xs)] text-[var(--clr-text-muted)] line-clamp-1 mb-0">{module.description}</p>
+                            </div>
+
+                            {moduleIdx === currentModuleIndex && modUnlocked && (
+                              <div className="mt-3 p-3 rounded-lg bg-[var(--clr-surface-elev)] border border-[var(--clr-border)]/50 space-y-2">
+                                <h6 className="text-[var(--fs-xs)] font-semibold text-[var(--clr-text-sec)] uppercase tracking-wider mb-1">
+                                  دروس الوحدة
+                                </h6>
+                                {modLessons.map((lessonId) => {
+                                  const lesson = lessonById[lessonId];
+                                  const state = lessonState[lessonId];
+                                  const isComplete = state.isComplete;
+                                  const isLocked = state.isLocked;
+                                  return (
+                                    <div
+                                      key={lesson.id}
+                                      className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${
+                                        isComplete
+                                          ? 'bg-[var(--clr-success)]/10'
+                                          : isLocked
+                                          ? 'bg-[var(--clr-surface)] opacity-60'
+                                          : 'hover:bg-[var(--clr-surface-elev)] cursor-pointer'
+                                      } ${!isLocked && !isComplete ? 'cursor-pointer' : ''}`}
+                                    >
+                                      <span
+                                        className={`w-6 h-6 rounded flex items-center justify-center text-[var(--fs-xs)] font-medium shrink-0 ${
+                                          isComplete
+                                            ? 'bg-[var(--clr-success)] text-[var(--clr-bg)]'
+                                            : isLocked
+                                            ? 'bg-[var(--clr-surface)] text-[var(--clr-text-muted)]'
+                                            : 'bg-[var(--clr-accent)] text-[var(--clr-bg)]'
+                                        }`}
+                                        onClick={() => !isLocked && navigate(`/lesson/${lesson.slug}`)}
+                                      >
+                                        {isComplete ? (
+                                          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                          </svg>
+                                        ) : isLocked ? (
+                                          '🔒'
+                                        ) : (
+                                          lesson.lessonInModule
+                                        )}
+                                      </span>
+                                      <span
+                                        className={`truncate pr-2 text-sm ${
+                                          isComplete ? 'text-[var(--clr-text-sec)]' : isLocked ? 'text-[var(--clr-text-muted)]' : 'text-[var(--clr-text)]'
+                                        }`}
+                                        onClick={() => !isLocked && navigate(`/lesson/${lesson.slug}`)}
+                                      >
+                                        {lesson.title}
+                                      </span>
+                                      {isLocked && (
+                                        <span className="text-[var(--fs-xs)] text-[var(--clr-text-muted)]">
+                                          مقفل — أنهِ الدرس السابق
+                                        </span>
+                                      )}
+                                      {!isLocked && !isComplete && (
+                                        <svg className="w-4 h-4 text-[var(--clr-accent)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12l7-7 7 7" />
+                                        </svg>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                                {module.labs.map((labId) => {
+                                  const labResult = getLabResult(labId);
+                                  const isComplete = !!labResult;
+                                  return (
+                                    <div key={labId} className="flex items-center gap-3 p-2 rounded-lg bg-[var(--clr-accent)]/10 text-[var(--clr-accent)] text-sm">
+                                      <span className="w-6 h-6 rounded flex items-center justify-center text-[var(--fs-xs)] font-medium bg-[var(--clr-accent)] text-[var(--clr-bg)] shrink-0">
+                                        🔬
+                                      </span>
+                                      <span className="truncate pr-2 text-sm">مختبر التحقيق في التصيد الإلكتروني</span>
+                                      <span className="text-[var(--fs-xs)] font-medium">{labResult ? labResult.score + '%' : '—'}</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {!isCurrent && complete && (
+                    <div className="mt-3 p-3 rounded-lg bg-[var(--clr-success)]/10 border border-[var(--clr-success)]/20">
+                      <p className="text-[var(--fs-xs)] text-[var(--clr-success)]">
+                        تم إكمال هذا المستوى. يمكنك مراجعة دروسه في أي وقت.
+                      </p>
+                    </div>
+                  )}
+                  {!isCurrent && !unlocked && (
+                    <div className="mt-3 p-3 rounded-lg bg-[var(--clr-surface)] border border-[var(--clr-border)]/50">
+                      <p className="text-[var(--fs-xs)] text-[var(--clr-text-muted)]">
+                        مقفل — أنهِ المستوى السابق لفتح هذا المستوى.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            );
+          })}
         </div>
 
         {/* Learning objectives */}
-        <div className="mt-12 p-6 rounded-xl bg-[var(--clr-accent-glow)] border border-[var(--clr-border)]">
+        <div className="mt-10 p-6 rounded-xl bg-[var(--clr-accent-glow)] border border-[var(--clr-border)]">
           <h4 className="font-semibold text-[var(--clr-accent)] mb-3">أهداف التعلم</h4>
           <ul className="space-y-2 text-sm text-[var(--clr-text-sec)]">
             {curriculum.learningObjectives.map((obj, index) => (

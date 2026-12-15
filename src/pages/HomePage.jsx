@@ -9,9 +9,13 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 
 const HomePage = () => {
-  const { getOverallProgress, getCompletedCount } = useProgress();
+  const { getOverallProgress, getCompletedCount, isLessonComplete } = useProgress();
   const overallProgress = getOverallProgress(learningPath.totalLessons);
   const completedCount = getCompletedCount();
+
+  const orderedLessons = [...learningPath.lessons].sort((a, b) => a.order - b.order);
+  const nextRecommended = orderedLessons.find((l) => !isLessonComplete(l.id));
+  const currentLevel = nextRecommended ? Math.ceil(nextRecommended.order / 10) : 5;
 
   return (
     <>
@@ -58,8 +62,8 @@ const HomePage = () => {
 
             <div className="hero-stats mt-10">
               <div className="hero-stat">
-                <div className="hero-stat-value text-[var(--clr-accent)]">{learningPath.totalLessons}</div>
-                <div className="hero-stat-label">درس تفاعلي</div>
+                <div className="hero-stat-value text-[var(--clr-accent)]">المستوى {currentLevel}</div>
+                <div className="hero-stat-label">مستواك الحالي</div>
               </div>
               <div className="hero-stat">
                 <div className="hero-stat-value text-[var(--clr-accent-sec)]">{learningPath.estimatedHours}h</div>
@@ -109,7 +113,7 @@ const HomePage = () => {
           </PageContainer>
         </section>
 
-        {/* Featured Learning Path */}
+        {/* Featured Learning Path — next recommended lesson */}
         <section className="py-20">
           <PageContainer>
             <SectionHeader
@@ -117,7 +121,7 @@ const HomePage = () => {
               title={learningPath.title}
               subtitle={learningPath.description}
               action={
-                <Link to="/learning-path">
+                <Link to="/curriculum/cybersecurity-foundations">
                   <Button variant="outline">
                     عرض المسار الكامل
                   </Button>
@@ -125,39 +129,31 @@ const HomePage = () => {
               }
             />
 
-            <div className="grid md:grid-cols-3 gap-6">
-              {learningPath.lessons.map((lesson, index) => (
-                <Link key={lesson.id} to={`/lesson/${lesson.slug}`}>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {nextRecommended ? (
+                <Link to={`/lesson/${nextRecommended.slug}`}>
                   <Card hover className="lesson-card h-full">
                     <div className="lesson-card-header">
-                      <div className="lesson-card-number">{index + 1}</div>
+                      <div className="lesson-card-number">{nextRecommended.lessonInModule}</div>
                       <div className="lesson-card-info">
-                        <h3>{lesson.title}</h3>
-                        <p>الدرس {lesson.order} من {learningPath.totalLessons}</p>
+                        <h3>{nextRecommended.title}</h3>
+                        <p>الدرس {nextRecommended.order} من {learningPath.totalLessons}</p>
                       </div>
                     </div>
-                    
-                    <p className="lesson-card-desc">{lesson.description}</p>
-                    
+                    <p className="lesson-card-desc">{nextRecommended.description}</p>
                     <div className="lesson-card-term-tags">
-                      {lesson.terminology.slice(0, 3).map((term, i) => (
+                      {nextRecommended.terminology.slice(0, 3).map((term, i) => (
                         <span key={i} className="px-2 py-1 rounded bg-[var(--clr-surface-elev)] text-[var(--clr-text-muted)] text-xs border border-[var(--clr-border)] font-mono direction-ltr">
                           {term.en}
                         </span>
                       ))}
-                      {lesson.terminology.length > 3 && (
-                        <span className="px-2 py-1 rounded bg-[var(--clr-surface-elev)] text-[var(--clr-text-muted)] text-xs border border-[var(--clr-border)]">
-                          +{lesson.terminology.length - 3}
-                        </span>
-                      )}
                     </div>
-                    
                     <div className="lesson-card-footer">
                       <span className="lesson-card-duration">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        {lesson.duration}
+                        {nextRecommended.duration}
                       </span>
                       <span className="lesson-card-action">
                         ابدأ الدرس
@@ -168,17 +164,25 @@ const HomePage = () => {
                     </div>
                   </Card>
                 </Link>
-              ))}
+              ) : (
+                <Card className="h-full p-6 text-center">
+                  <div className="text-2xl mb-3">🎉</div>
+                  <h3 className="font-semibold text-[var(--clr-text)] mb-2">أكملت جميع دروس المسار!</h3>
+                  <p className="text-[var(--clr-text-sec)] text-sm">
+                    يمكنك مراجعة أي درس في أي وقت من صفحة المناهج.
+                  </p>
+                </Card>
+              )}
             </div>
 
             <div className="text-center mt-10">
-              <Link to="/learning-path">
+              <Link to="/curriculum/cybersecurity-foundations">
                 <Button variant="primary" size="lg" rightIcon={
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 }>
-                  عرض المسار الكامل ({learningPath.totalLessons} دروس)
+                  استكشاف جميع المستويات
                 </Button>
               </Link>
             </div>
