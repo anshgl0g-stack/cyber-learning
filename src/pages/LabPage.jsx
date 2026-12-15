@@ -28,7 +28,7 @@ const LabPage = () => {
     <>
       <Navbar />
       <PageContainer>
-        <LabHeader onBack="/learning-path" />
+        <LabHeader />
 
         <div className="space-y-8">
           {/* Email Display */}
@@ -49,7 +49,7 @@ const LabPage = () => {
             />
           ) : (
             <>
-              {/* Indicators Selection */}
+              {/* Investigation Indicators */}
               <InvestigationIndicators
                 selections={selections}
                 onSelectionChange={handleSelectionChange}
@@ -58,11 +58,11 @@ const LabPage = () => {
               />
 
               {/* Learning Notes */}
-              <div className="mt-8 p-4 rounded-lg bg-[var(--color-accent-primary-light)] border border-[var(--color-accent-primary)]/30">
-                <h3 className="font-semibold text-[var(--color-accent-primary)] mb-3">💡 ملاحظات مهمة قبل الإرسال:</h3>
-                <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
+              <div className="indicators-intro">
+                <h3 className="font-semibold text-[var(--clr-accent)] mb-3">💡 ملاحظات مهمة قبل الإرسال:</h3>
+                <ul className="space-y-2 text-sm text-[var(--clr-text-sec)]">
                   <li>• راجع البريد الإلكتروني أعلاه بعناية — تحقق من المرسل، الروابط، النبرة، والطلبات</li>
-                  <li>• من 12 مؤشراً: <strong>8 مؤشرات مشبوهة حقيقية</strong> و <strong>4 فخاخ تعليمية</strong></li>
+                  <li>• من 12 مؤشراً: <strong className="text-[var(--clr-text)]">8 مؤشرات مشبوهة حقيقية</strong> و <strong className="text-[var(--clr-text)]">4 فخاخ تعليمية</strong></li>
                   <li>• الفخاخ تبدو مقنعة لكنها ليست مؤشرات تصيد (مثل: وجود HTTPS، شعار الشركة، ذكر الاسم)</li>
                   <li>• كلا الاختيار الصحيح والرفض الصحيح يساهمان في درجاتك</li>
                 </ul>
@@ -71,7 +71,7 @@ const LabPage = () => {
               {/* Next Steps */}
               <div className="text-center">
                 <Link to="/learning-path">
-                  <button className="px-6 py-3 rounded-lg bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] font-medium hover:bg-[var(--color-bg-card-hover)] hover:text-[var(--color-text-primary)] border border-[var(--color-border-primary)] transition-colors">
+                  <button className="px-6 py-3 rounded-lg bg-[var(--clr-surface)] text-[var(--clr-text-sec)] font-medium hover:bg-[var(--clr-surface-elev)] hover:text-[var(--clr-text)] border border-[var(--clr-border)] transition-colors">
                     العودة لمسار التعلم
                   </button>
                 </Link>

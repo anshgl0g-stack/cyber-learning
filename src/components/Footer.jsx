@@ -1,31 +1,7 @@
 import { Link } from 'react-router-dom';
 
-const footerLinks = {
-  platform: [
-    { label: 'الرئيسية', path: '/' },
-    { label: 'مسار التعلم', path: '/learning-path' },
-    { label: 'مختبر السايبر', path: '/lab' },
-    { label: 'التقدم', path: '/progress' },
-  ],
-  resources: [
-    { label: 'المصطلحات', path: '/glossary' },
-    { label: 'المراجع', path: '/references' },
-    { label: 'الأسئلة الشائعة', path: '/faq' },
-  ],
-  about: [
-    { label: 'من نحن', path: '/about' },
-    { label: 'المساهمة', path: '/contribute' },
-    { label: 'التواصل', path: '/contact' },
-  ],
-  legal: [
-    { label: 'سياسة الخصوصية', path: '/privacy' },
-    { label: 'شروط الاستخدام', path: '/terms' },
-    { label: 'إخلاء المسؤولية', path: '/disclaimer' },
-  ],
-};
-
 const socialLinks = [
-  { label: 'GitHub', href: 'https://github.com', icon: (
+  { label: 'GitHub', href: 'https://github.com/anshgl0g-stack/cyber-learning', icon: (
     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
     </svg>
@@ -51,29 +27,28 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-[var(--color-bg-secondary)] border-t border-[var(--color-border-primary)]" role="contentinfo">
-      <div className="container py-12 md:py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-12">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center gap-2.5 text-[var(--color-text-primary)] font-bold text-xl mb-4" aria-label="Cyber Learning - الرئيسية">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] flex items-center justify-center">
-                <span className="text-[var(--color-text-inverse)] text-xl">🛡️</span>
+    <footer className="footer" role="contentinfo">
+      <div className="footer-inner container">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Link to="/" className="footer-logo" aria-label="Cyber Learning - الرئيسية">
+              <div className="footer-logo-icon">
+                <span>🛡️</span>
               </div>
               <span>Cyber Learning</span>
             </Link>
-            <p className="text-[var(--color-text-secondary)] max-w-xs mb-6 leading-relaxed">
+            <p className="footer-desc">
               منصة تعليمية عربية متخصصة في الأمن السيبراني. نقدم محتوى تفاعلياً عالي الجودة
               لتمكين المتعلمين من مهارات الحماية الرقمية.
             </p>
-            <div className="flex gap-4">
+            <div className="footer-social">
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary-light)] transition-all duration-200"
+                  className="footer-social-link"
                   aria-label={social.label}
                 >
                   {social.icon}
@@ -82,83 +57,47 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Platform Links */}
-          <nav aria-label="روابط المنصة">
-            <h3 className="font-semibold text-[var(--color-text-primary)] mb-4">المنصة</h3>
-            <ul className="space-y-3" role="list">
-              {footerLinks.platform.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+          <nav className="footer-nav" aria-label="روابط المنصة">
+            <h4>المنصة</h4>
+            <ul>
+              <li><Link to="/">الرئيسية</Link></li>
+              <li><Link to="/learning-path">مسار التعلم</Link></li>
+              <li><Link to="/lab">مختبر السايبر</Link></li>
+              <li><Link to="/progress">تقدمي</Link></li>
             </ul>
           </nav>
 
-          {/* Resources */}
-          <nav aria-label="المصادر التعليمية">
-            <h3 className="font-semibold text-[var(--color-text-primary)] mb-4">المصادر</h3>
-            <ul className="space-y-3" role="list">
-              {footerLinks.resources.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+          <nav className="footer-nav" aria-label="المصادر">
+            <h4>المصادر</h4>
+            <ul>
+              <li><Link to="/glossary">المصطلحات</Link></li>
+              <li><Link to="/references">المراجع</Link></li>
+              <li><Link to="/faq">الأسئلة الشائعة</Link></li>
             </ul>
           </nav>
 
-          {/* About */}
-          <nav aria-label="معلومات عنا">
-            <h3 className="font-semibold text-[var(--color-text-primary)] mb-4">معلومات</h3>
-            <ul className="space-y-3" role="list">
-              {footerLinks.about.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+          <nav className="footer-nav" aria-label="معلومات عنا">
+            <h4>معلومات</h4>
+            <ul>
+              <li><Link to="/about">من نحن</Link></li>
+              <li><Link to="/contribute">المساهمة</Link></li>
+              <li><Link to="/contact">التواصل</Link></li>
             </ul>
           </nav>
 
-          {/* Legal */}
-          <nav aria-label="الروابط القانونية">
-            <h3 className="font-semibold text-[var(--color-text-primary)] mb-4">القانونية</h3>
-            <ul className="space-y-3" role="list">
-              {footerLinks.legal.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+          <nav className="footer-nav" aria-label="الروابط القانونية">
+            <h4>القانونية</h4>
+            <ul>
+              <li><Link to="/privacy">سياسة الخصوصية</Link></li>
+              <li><Link to="/terms">شروط الاستخدام</Link></li>
+              <li><Link to="/disclaimer">إخلاء المسؤولية</Link></li>
             </ul>
           </nav>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-[var(--color-border-primary)] flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[var(--color-text-muted)] text-sm">
-            © {currentYear} Cyber Learning. جميع الحقوق محفوظة.
-          </p>
-          <p className="text-[var(--color-text-muted)] text-sm">
-            منصة تعليمية دفاعية بحتة - لا نقدم أدوات هجومية أو استغلال ثغرات حقيقية
-          </p>
+        <div className="footer-bottom">
+          <p>© {currentYear} Cyber Learning. جميع الحقوق محفوظة.</p>
+          <p>منصة تعليمية دفاعية بحتة - لا نقدم أدوات هجومية أو استغلال ثغرات حقيقية</p>
         </div>
       </div>
     </footer>

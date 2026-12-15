@@ -13,96 +13,94 @@ const LabResults = ({
   const getPerformanceMessage = (score) => {
     if (score >= 90) return {
       message: 'ممتاز! لديك قدرة قوية على اكتشاف مؤشرات التصيد.',
-      className: 'text-[var(--color-accent-success)]'
+      className: 'text-[var(--clr-success)]'
     };
     if (score >= 75) return {
       message: 'جيد جدًا! تحتاج إلى مراجعة بعض التفاصيل.',
-      className: 'text-[var(--color-accent-primary)]'
+      className: 'text-[var(--clr-accent)]'
     };
     if (score >= 50) return {
       message: 'بداية جيدة، لكن هناك مؤشرات تحتاج إلى فهم أفضل.',
-      className: 'text-[var(--color-accent-warning)]'
+      className: 'text-[var(--clr-warning)]'
     };
     return {
       message: 'ننصحك بمراجعة الدرس الخاص بالتصيد الإلكتروني وإعادة المحاولة.',
-      className: 'text-[var(--color-accent-danger)]'
+      className: 'text-[var(--clr-error)]'
     };
   };
 
   const performance = getPerformanceMessage(score);
 
   return (
-    <div className="lab-results animate-slide-up">
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold text-[var(--color-text-primary)]">نتيجة التحقيق</h2>
-          <span className={`text-xl font-bold ${performance.className}`}>{score}%</span>
+    <div className="lab-results">
+      <div className="results-header">
+        <div className="results-title-row">
+          <h2>نتيجة التحقيق</h2>
+          <span className={`results-score ${performance.className}`}>{score}%</span>
         </div>
-        <p className={`text-lg ${performance.className}`}>{performance.message}</p>
+        <p className={`results-message ${performance.className}`}>{performance.message}</p>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)] text-center">
-          <div className="text-3xl font-bold text-[var(--color-accent-success)]">{totalCorrect}</div>
-          <div className="text-sm text-[var(--color-text-secondary)]">تصنيف صحيح</div>
+      <div className="results-grid">
+        <div className="results-card">
+          <div className="results-card-value text-[var(--clr-success)]">{totalCorrect}</div>
+          <div className="results-card-label">تصنيف صحيح</div>
         </div>
-        <div className="p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)] text-center">
-          <div className="text-3xl font-bold text-[var(--color-accent-danger)]">{totalIncorrect}</div>
-          <div className="text-sm text-[var(--color-text-secondary)]">تصنيف خاطئ</div>
+        <div className="results-card">
+          <div className="results-card-value text-[var(--clr-error)]">{totalIncorrect}</div>
+          <div className="results-card-label">تصنيف خاطئ</div>
         </div>
-        <div className="p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)] text-center">
-          <div className="text-3xl font-bold text-[var(--color-accent-primary)]">{correctSuspicious}</div>
-          <div className="text-sm text-[var(--color-text-secondary)]">مؤشرات مشبوهة مكتشفة</div>
+        <div className="results-card">
+          <div className="results-card-value text-[var(--clr-accent)]">{correctSuspicious}</div>
+          <div className="results-card-label">مؤشرات مشبوهة مكتشفة</div>
         </div>
-        <div className="p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)] text-center">
-          <div className="text-3xl font-bold text-[var(--color-accent-warning)]">{missedSuspicious}</div>
-          <div className="text-sm text-[var(--color-text-secondary)]">مؤشرات مشبوهة فاتتك</div>
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-4 mb-8">
-        <div className="p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)] text-center">
-          <div className="text-3xl font-bold text-[var(--color-accent-primary)]">{rejectedTraps}</div>
-          <div className="text-sm text-[var(--color-text-secondary)]">فخاخ تم رفضها correctamente</div>
-        </div>
-        <div className="p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)] text-center">
-          <div className="text-3xl font-bold text-[var(--color-text-muted)]">{attemptCount}</div>
-          <div className="text-sm text-[var(--color-text-secondary)]">عدد المحاولات</div>
+        <div className="results-card">
+          <div className="results-card-value text-[var(--clr-warning)]">{missedSuspicious}</div>
+          <div className="results-card-label">مؤشرات مشبوهة فاتتك</div>
         </div>
       </div>
 
-      <div className="mb-8 p-4 rounded-lg bg-[var(--color-accent-primary-light)] border border-[var(--color-accent-primary)]/30">
-        <h3 className="font-semibold text-[var(--color-accent-primary)] mb-3">🔑 الدروس الرئيسية المستفادة:</h3>
-        <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
-          <li>• تحقق دائماً من النطاق الفعلي للمرسل، وليس الاسم المعروض فقط</li>
-          <li>• HTTPS والقفل الأخضر لا يضمنان شرعية الموقع</li>
-          <li>• المهاجمون ينسخون الشعارات والتنسيقات بسهولة تامة</li>
-          <li>• ذكر اسمك لا يثبت أن الرسالة من جهة موثوقة (Spear Phishing)</li>
-          <li>• لا جهة شرعية تطلب كلمة مرور أو رمز OTP عبر البريد الإلكتروني</li>
-          <li>• الإلحاح والتهديد بالإغلاق الفوري = مؤشر تصيد قوي</li>
+      <div className="results-details">
+        <div className="results-card text-center">
+          <div className="results-card-value text-[var(--clr-accent)]">{rejectedTraps}</div>
+          <div className="results-card-label">فخاخ تم رفضها بشكل صحيح</div>
+        </div>
+        <div className="results-card text-center">
+          <div className="results-card-value text-[var(--clr-text-sec)]">{attemptCount}</div>
+          <div className="results-card-label">عدد المحاولات</div>
+        </div>
+      </div>
+
+      <div className="results-lessons">
+        <h3>🔑 الدروس الرئيسية المستفادة:</h3>
+        <ul>
+          <li>تحقق دائماً من النطاق الفعلي للمرسل، وليس الاسم المعروض فقط</li>
+          <li>HTTPS والقفل الأخضر لا يضمنان شرعية الموقع</li>
+          <li>المهاجمون ينسخون الشعارات والتنسيقات بسهولة تامة</li>
+          <li>ذكر اسمك لا يثبت أن الرسالة من جهة موثوقة (تصيد موجه)</li>
+          <li>لا جهة شرعية تطلب كلمة مرور أو رمز OTP عبر البريد الإلكتروني</li>
+          <li>الإلحاح والتهديد بالإغلاق الفوري = مؤشر تصيد قوي</li>
         </ul>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="results-actions">
         <button
           onClick={onRetry}
-          className="flex-1 px-6 py-3 rounded-lg bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] font-medium hover:bg-[var(--color-accent-primary-hover)] transition-colors"
+          className="btn btn--primary btn--lg w-full"
         >
           إعادة المحاولة
         </button>
         <button
           onClick={onBack}
-          className="flex-1 px-6 py-3 rounded-lg bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] font-medium hover:bg-[var(--color-bg-card-hover)] hover:text-[var(--color-text-primary)] border border-[var(--color-border-primary)] transition-colors"
+          className="btn btn--secondary btn--lg w-full"
         >
           العودة للمسار
         </button>
       </div>
 
       {bestScore > score && (
-        <div className="mt-4 p-3 rounded-lg bg-[var(--color-accent-secondary-light)] border border-[var(--color-accent-secondary)]/30">
-          <p className="text-sm text-[var(--color-accent-secondary)]">
-            أفضل نتيجة لك: <strong>{bestScore}%</strong> — استمر في التحسن!
-          </p>
+        <div className="results-best">
+          أفضل نتيجة لك: <strong>{bestScore}%</strong> — استمر في التحسن!
         </div>
       )}
     </div>

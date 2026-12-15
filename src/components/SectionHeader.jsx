@@ -8,25 +8,18 @@ const SectionHeader = ({
   subtitleClassName = '',
 }) => {
   return (
-    <header className={`mb-10 md:mb-14 ${className}`}>
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <header className={`section-header ${className}`}>
+      <div className="section-header-inner">
         <div className="flex items-start gap-3">
           {icon && (
-            <div
-              className="flex-shrink-0 w-12 h-12 rounded-xl bg-[var(--color-accent-primary-light)] flex items-center justify-center text-[var(--color-accent-primary)]"
-              aria-hidden="true"
-            >
+            <div className="section-header-icon" aria-hidden="true">
               {icon}
             </div>
           )}
-          <div>
-            <h2 className={`font-bold text-[var(--color-text-primary)] ${titleClassName}`}>
-              {title}
-            </h2>
+          <div className="section-header-text">
+            <h2 className={`font-bold text-[var(--clr-text)] ${titleClassName}`}>{title}</h2>
             {subtitle && (
-              <p className={`mt-2 text-[var(--color-text-secondary)] max-w-2xl ${subtitleClassName}`}>
-                {subtitle}
-              </p>
+              <p className={`mt-2 text-[var(--clr-text-sec)] max-w-2xl ${subtitleClassName}`}>{subtitle}</p>
             )}
           </div>
         </div>

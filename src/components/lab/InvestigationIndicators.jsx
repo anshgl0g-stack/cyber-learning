@@ -18,11 +18,11 @@ const InvestigationIndicators = ({
   });
 
   const categories = [
-    { id: 'sender', label: '📧 مؤشرات المرسل', icons: ['sender'] },
-    { id: 'psychological', label: '🧠 التلاعب النفسي', icons: ['urgency', 'offer', 'name'] },
-    { id: 'technical', label: '🔧 المؤشرات التقنية', icons: ['link', 'attachment', 'https', 'domain_age'] },
-    { id: 'content', label: '📝 محتوى الرسالة', icons: ['grammar', 'logo', 'personal'] },
-    { id: 'security', label: '🔒 طلبات الأمان', icons: ['credentials'] }
+    { id: 'sender', label: 'مؤشرات المرسل', icon: '📧' },
+    { id: 'psychological', label: 'التلاعب النفسي', icon: '🧠' },
+    { id: 'technical', label: 'المؤشرات التقنية', icon: '🔧' },
+    { id: 'content', label: 'محتوى الرسالة', icon: '📝' },
+    { id: 'security', label: 'طلبات الأمان', icon: '🔒' }
   ];
 
   const handleCategoryToggle = (categoryId) => {
@@ -32,19 +32,30 @@ const InvestigationIndicators = ({
     }));
   };
 
+  const selectedCount = Object.values(selections).filter(Boolean).length;
+
   return (
     <div className="investigation-indicators">
-      <div className="mb-4 p-4 rounded-lg bg-[var(--color-accent-primary-light)] border border-[var(--color-accent-primary)]/30">
-        <p className="text-[var(--color-accent-primary)] text-sm">
+      <div className="indicators-intro">
+        <p>
           <strong>التعليمات:</strong> راجع البريد الإلكتروني أعلاه وحدد جميع المؤشرات التي تعتبرها مشبوهة. 
-          من بين 12 مؤشراً، 8 مؤشرات مشبوهة صحيحة و 4 فخاخ تعليمية (ليست مؤشرات تصيد حقيقية).
-          اختر بحكمة — الاختيار الصحيح والخاطئ يؤثران على نتيجتك.
+          من بين 12 مؤشراً، 8 مؤشرات مشبوهة صحيحة و 4 فخاخ تعليمية (ليست مؤشرات تصيد حقيقية). 
+          اختر بحكمة — الاختيار الصحيح والرفض الصحيح يساهمان في نتيجتك.
         </p>
       </div>
 
       <div className="space-y-4" role="group" aria-label="مؤشرات التحقيق">
         {categories.map((category) => {
-          const categoryIndicators = labIndicators.filter(ind => category.icons.includes(ind.id));
+          const categoryIndicators = labIndicators.filter(ind => {
+            const catMap = {
+              sender: ['sender'],
+              psychological: ['urgency', 'offer', 'name'],
+              technical: ['link', 'attachment', 'https', 'domain_age'],
+              content: ['grammar', 'logo', 'personal'],
+              security: ['credentials']
+            };
+            return catMap[category.id].includes(ind.id);
+          });
           const isExpanded = expandedCategories[category.id];
           
           return (
@@ -52,26 +63,20 @@ const InvestigationIndicators = ({
               <button
                 type="button"
                 onClick={() => handleCategoryToggle(category.id)}
-                className="w-full flex items-center justify-between p-3 rounded-lg bg-[var(--color-bg-tertiary)] border border-[var(--color-border-primary)] hover:border-[var(--color-border-secondary)] transition-colors text-right"
+                className="indicator-category-header"
                 aria-expanded={isExpanded}
               >
-                <span className="font-medium text-[var(--color-text-primary)] flex items-center gap-2">
-                  {category.label}
-                  <span className="text-sm text-[var(--color-text-muted)]">({categoryIndicators.length})</span>
+                <span className="indicator-category-label">
+                  {category.icon} {category.label}
+                  <span className="indicator-category-count">({categoryIndicators.length})</span>
                 </span>
-                <svg 
-                  className={`w-5 h-5 text-[var(--color-text-muted)] transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24" 
-                  aria-hidden="true"
-                >
+                <svg className="indicator-category-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
 
               {isExpanded && (
-                <div className="space-y-2 mt-2 pr-4 border-r border-[var(--color-border-primary)]" role="list">
+                <div className="indicator-category-items" role="list">
                   {categoryIndicators.map((indicator) => (
                     <IndicatorItem
                       key={indicator.id}
@@ -88,18 +93,16 @@ const InvestigationIndicators = ({
           );
         })}
 
-        <div className="mt-6 flex items-center justify-between p-4 rounded-lg bg-[var(--color-bg-card)] border border-[var(--color-border-primary)]">
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-[var(--color-text-secondary)]">المحدد:</span>
-            <span className="font-bold text-xl text-[var(--color-accent-primary)]">
-              {Object.values(selections).filter(Boolean).length} / {labIndicators.length}
-            </span>
+        <div className="indicators-summary">
+          <div className="indicators-count">
+            <span className="indicators-count-label">المحدد:</span>
+            <span className="indicators-count-value">{selectedCount} / {labIndicators.length}</span>
           </div>
           <button
             type="button"
             onClick={onSubmit}
-            disabled={submitted || Object.values(selections).filter(Boolean).length === 0}
-            className="px-6 py-3 rounded-lg bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] font-medium hover:bg-[var(--color-accent-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            disabled={submitted || selectedCount === 0}
+            className={`btn btn--primary btn-submit ${submitted || selectedCount === 0 ? 'disabled' : ''}`}
           >
             {submitted ? 'تم الإرسال' : 'إرسال التحقيق'}
           </button>
